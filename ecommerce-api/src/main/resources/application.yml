@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: ecommerce-api
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Chỉ mở đúng những gì cần. Không dùng "*".
+        include: health,info,prometheus
+        # Lớp chặn thứ hai: exclude luôn thắng include.
+        exclude: env,configprops,beans,heapdump,threaddump,loggers,shutdown
+  endpoint:
+    shutdown:
+      access: none
+    health:
+      show-details: never
+  metrics:
+    tags:
+      application: ${spring.application.name}

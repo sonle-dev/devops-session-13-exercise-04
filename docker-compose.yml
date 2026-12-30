@@ -1,0 +1,28 @@
+services:
+  ecommerce-api:
+    build: ./ecommerce-api
+    image: ecommerce-api:1.0.0
+    restart: unless-stopped
+    # Không có "ports": chỉ container cùng mạng gọi được 8080
+    expose:
+      - "8080"
+
+  prometheus:
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    command:
+      # Khai báo command là thay hết tham số mặc định, nên phải ghi lại hai dòng đầu
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      # Bật API POST /-/reload
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    depends_on:
+      - ecommerce-api
+
+volumes:
+  prometheus-data:

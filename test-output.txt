@@ -1,0 +1,19 @@
+== 1. Prometheus cào bằng tên service
+up{instance="ecommerce-api:8080", job="ecommerce-api"} => 1 @[1798617982.854]
+== 2. Port mở ra máy chủ
+ecommerce-api: không mở
+prometheus:    9090/tcp -> 127.0.0.1:9194 (bản nộp là 9090)
+== 3. Bẫy: sửa file trên Host
+File trong container: đã mới
+Sau 20 giây, cấu hình đang chạy: vẫn cũ
+POST /-/reload -> 200
+Cấu hình đang chạy: đã mới, không phải restart
+== 4. Nạp file sai cú pháp
+promtool:   FAILED: parsing YAML file /etc/prometheus/prometheus.yml: yaml: line 13: could not find expected ':'
+POST /-/reload -> failed to reload config: couldn't load configuration (--config.file="/etc/prometheus/prometheus.yml"): parsing YAML file /etc/prometheus/prometheus.yml: yaml: line 13: could not find expected ':'  500
+Prometheus vẫn chạy bằng cấu hình cũ
+== 5. Hai trường hợp reload không ăn (ổ đĩa Linux)
+a) Quên --web.enable-lifecycle: wget: server returned error: HTTP/1.1 403 Forbidden
+b) sed -i trên Host (tạo file mới, đổi inode): trong container thấy tên mới = 0, tên cũ = 1
+   sau docker restart: tên mới = 1
+== PASS
